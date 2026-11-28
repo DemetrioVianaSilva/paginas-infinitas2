@@ -393,8 +393,18 @@
             return String(v ?? '').replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
         };
         // Só aceita links http/https (bloqueia javascript: e afins)
+        // 🏷️ Tag de Associado Amazon atual (troque só aqui se a tag mudar)
+        window.AMAZON_TAG = 'achadosinfi0e-20';
+        // Força a tag atual em qualquer link amazon.com.br/amazon.com (inclusive produtos antigos do banco)
+        window.withAmazonTag = function(u) {
+            try {
+                const x = new URL(String(u || ''));
+                if (/(^|\.)amazon\.com(\.br)?$/i.test(x.hostname)) x.searchParams.set('tag', window.AMAZON_TAG);
+                return x.href;
+            } catch (e) { return u; }
+        };
         window.safeUrl = function(u) {
-            try { const x = new URL(String(u || '')); return (x.protocol === 'https:' || x.protocol === 'http:') ? window.esc(x.href) : '#'; }
+            try { const x = new URL(window.withAmazonTag(u)); return (x.protocol === 'https:' || x.protocol === 'http:') ? window.esc(x.href) : '#'; }
             catch (e) { return '#'; }
         };
         window.isAdmin = false;
@@ -888,6 +898,7 @@
             if (!link.startsWith('http://') && !link.startsWith('https://')) {
                 link = 'https://' + link;
             }
+            link = window.withAmazonTag(link);
 
             const book = {
                 id: window.editingId || Date.now(),
